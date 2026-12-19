@@ -28,10 +28,15 @@ async function getWord(abbreviation: string, shouldHit: boolean) {
   }
 }
 
-async function WordPage({ params }: { params: { abbreviation: string } }) {
+async function WordPage({
+  params
+}: {
+  params: Promise<{ abbreviation: string }>
+}) {
+  const { abbreviation } = await params
   const session = await getServerSession(authOptions)
 
-  const word = await getWord(params.abbreviation, true)
+  const word = await getWord(abbreviation, true)
   const highlightedDefinition = highlightFirstLetter(
     word.abbreviation,
     word.definition
@@ -78,9 +83,10 @@ async function WordPage({ params }: { params: { abbreviation: string } }) {
 export async function generateMetadata({
   params
 }: {
-  params: { abbreviation: string }
+  params: Promise<{ abbreviation: string }>
 }) {
-  const word = await getWord(params.abbreviation, false)
+  const { abbreviation } = await params
+  const word = await getWord(abbreviation, false)
 
   const baseUrl =
     process.env.NEXTAUTH_URL || process.env.VERCEL_URL || process.env.url || ''

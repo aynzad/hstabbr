@@ -1,6 +1,6 @@
 'use client'
 
-import { MouseEvent } from 'react'
+import { MouseEvent, useEffect, useReducer, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { XMarkIcon, CogIcon } from '@heroicons/react/20/solid'
 import { useMutation } from 'react-query'
@@ -13,6 +13,18 @@ interface Props {
 
 function RemoveSaveSearchButton({ id }: Props) {
   const router = useRouter()
+  const [isRefreshing, startRefresh] = useTransition()
+  const [, rerender] = useReducer((count: number) => count + 1, 0)
+
+  // Next.js 15.5 sometimes receives the refreshed page but never shows it until
+  // something else renders (https://github.com/vercel/next.js/issues/98305)
+  useEffect(() => {
+    if (!isRefreshing) {
+      return
+    }
+    const timer = setInterval(rerender, 250)
+    return () => clearInterval(timer)
+  }, [isRefreshing])
 
   const removeSaveSearch = useMutation(
     async (id: string) => {
@@ -21,7 +33,7 @@ function RemoveSaveSearchButton({ id }: Props) {
     {
       mutationKey: `remove-save-search-${id}`,
       onSuccess: () => {
-        router.refresh()
+        startRefresh(() => router.refresh())
       },
       onError: (error: any) => {
         const errorMessage =
