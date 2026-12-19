@@ -20,9 +20,9 @@ async function checkWordExist(abbreviation: string) {
 }
 
 type Props = {
-  searchParams?: {
+  searchParams?: Promise<{
     abbreviation?: string
-  }
+  }>
 }
 
 async function NewPage({ searchParams }: Props) {
@@ -33,7 +33,7 @@ async function NewPage({ searchParams }: Props) {
     return redirect('/login')
   }
 
-  const initialAbbreviation = searchParams && searchParams.abbreviation
+  const initialAbbreviation = (await searchParams)?.abbreviation
   const isWordExist = initialAbbreviation
     ? await checkWordExist(initialAbbreviation)
     : false

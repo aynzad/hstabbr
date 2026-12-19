@@ -27,6 +27,7 @@ export function Providers({ session, children }: Props) {
           closeOnClick
           pauseOnFocusLoss
           pauseOnHover
+          draggable
           theme="dark"
         />
       </QueryClientProvider>
